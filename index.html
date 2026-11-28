@@ -188,6 +188,9 @@ section.block .wrap { padding-block: 56px; }
 .tag { font-family: var(--font-mono); font-size: .72rem; padding: 3px 8px; border-radius: 6px; background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); }
 .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
 .links .btn { padding: 8px 14px; font-size: .88rem; }
+.small-link { font-family: var(--font-mono); font-size: .75rem; color: var(--muted); text-underline-offset: 3px; justify-self: start; }
+.small-link:hover { color: var(--fg); }
+.featured .game-body > .small-link { grid-column: 1; }
 
 /* ---------- Featured game (ScoreTime) ---------- */
 .featured {
@@ -337,6 +340,7 @@ footer .wrap { padding-block: 28px 40px; display: flex; justify-content: space-b
             <span class="btn" aria-disabled="true">App Store <small>soon</small></span>
             <a class="btn" href="https://github.com/emretomba/scoretime-showcase" target="_blank" rel="noopener">Code on GitHub</a>
           </div>
+          <a class="small-link" href="https://emretomba.github.io/scoretime-privacy/" target="_blank" rel="noopener">Privacy policy</a>
         </div>
         <div class="shots">
           <figure class="shot"><img src="assets/scoretime-menu.webp" alt="ScoreTime main menu" loading="lazy" width="540" height="960"><figcaption>Menu</figcaption></figure>
