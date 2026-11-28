@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Emre Tomba</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Emre Tomba — Unity game developer in Istanbul. ScoreTime, Draft XI, Curse-Catcher Pixie and Wall Jumper Cube.">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<meta property="og:title" content="Emre Tomba — Unity Game Developer">
+<meta property="og:description" content="Mobile games in Unity and C#: ScoreTime, Draft XI, Curse-Catcher Pixie and more.">
+<meta property="og:image" content="https://emretomba.github.io/assets/og.jpg">
+<meta property="og:url" content="https://emretomba.github.io/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: night-match stadium. One column, games as a 2x2 "level select", the hero carries a live time bar
+   rebuilt from ScoreTime's own TimeBar shader. Display + body faces are the two fonts used in ScoreTime. */
+:root {
+  --bg: #0f1526;
+  --surface: #161e35;
+  --surface-2: #1c2542;
+  --line: #29345a;
+  --fg: #eef1f8;
+  --muted: #9ba5c2;
+  --accent: #f2b805;        /* ScoreTime panel outline amber */
+  --accent-text: #f6c93a;
+  --on-accent: #1a1300;
+  --pitch: #2f9e5b;
+  --pitch-2: #278a4e;
+  --warn: #f08c2b;
+  --danger: #e5484d;
+  --ok: #3ccf7a;
+  --font-display: "Bungee", "Impact", "Arial Black", sans-serif;
+  --font-body: "Rubik", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+  --radius: 14px;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f3f5fa; --surface: #ffffff; --surface-2: #eef1f8; --line: #d8deeb;
+    --fg: #141b31; --muted: #56607c; --accent: #f2b805; --accent-text: #9a6f00; --on-accent: #1a1300;
+    --pitch: #2f9e5b; --pitch-2: #278a4e; --warn: #c76a12; --danger: #c9363b; --ok: #1f9d55;
+    color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #f3f5fa; --surface: #ffffff; --surface-2: #eef1f8; --line: #d8deeb;
+  --fg: #141b31; --muted: #56607c; --accent: #f2b805; --accent-text: #9a6f00; --on-accent: #1a1300;
+  --pitch: #2f9e5b; --pitch-2: #278a4e; --warn: #c76a12; --danger: #c9363b; --ok: #1f9d55;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+}
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+
+.wrap {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+/* ---------- Header ---------- */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.top {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 14px; }
+.brand { font-family: var(--font-display); font-size: 1.05rem; letter-spacing: .02em; text-decoration: none; }
+.brand span { color: var(--accent-text); }
+.nav { display: flex; gap: 22px; flex-wrap: wrap; }
+.nav a { text-decoration: none; color: var(--muted); font-weight: 500; font-size: .95rem; }
+.nav a:hover { color: var(--fg); }
+@media (max-width: 560px) { .nav { gap: 14px; } .nav a { font-size: .88rem; } .nav .hide-sm { display: none; } }
+
+/* ---------- Hero ---------- */
+.hero .wrap { padding-block: 72px 56px; display: grid; gap: 28px; }
+.eyebrow { font-family: var(--font-mono); font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.hero h1 {
+  font-family: var(--font-display); font-weight: 400;
+  font-size: clamp(2.4rem, 7vw, 4.6rem); line-height: 1.02; margin: 0;
+  text-wrap: balance;
+}
+.hero h1 .amber { color: var(--accent-text); }
+.lede { max-width: 60ch; font-size: 1.15rem; color: var(--muted); margin: 0; }
+.lede strong { color: var(--fg); font-weight: 500; }
+
+/* Time bar: CSS port of ScoreTime's TimeBar.shader (capsule, outline, scrolling diagonal stripes, urgency tiers) */
+.timebar-block { display: grid; gap: 10px; max-width: 560px; }
+.timebar-meta { display: flex; justify-content: space-between; gap: 12px; font-family: var(--font-mono); font-size: .8rem; color: var(--muted); }
+.timebar-meta b { color: var(--fg); font-weight: 500; font-variant-numeric: tabular-nums; }
+.timebar {
+  height: 26px; border-radius: 999px; padding: 4px;
+  background: #0a0e1a; border: 3px solid #05070d;
+  box-shadow: 0 0 0 1px var(--line);
+  overflow: hidden;
+}
+.timebar .fill {
+  height: 100%; width: 100%; border-radius: 999px;
+  background-color: var(--ok);
+  background-image: repeating-linear-gradient(-45deg, rgba(255,255,255,.22) 0 9px, transparent 9px 22px);
+  background-size: 31px 31px;
+  animation: stripes 1s linear infinite, drain 12s linear infinite;
+}
+@keyframes stripes { to { background-position: 31px 0; } }
+@keyframes drain {
+  0%   { width: 100%; background-color: var(--ok); }
+  55%  { background-color: var(--ok); }
+  60%  { background-color: var(--accent); }
+  80%  { background-color: var(--accent); }
+  84%  { background-color: var(--danger); }
+  92%  { width: 14%; background-color: var(--danger); }
+  94%  { width: 100%; background-color: var(--ok); }
+  100% { width: 100%; background-color: var(--ok); }
+}
+@media (prefers-reduced-motion: reduce) { .timebar .fill { animation: none; width: 72%; } }
+
+.cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 11px 18px; border-radius: 999px;
+  font-weight: 500; font-size: .95rem; text-decoration: none;
+  border: 1px solid var(--line); background: var(--surface); color: var(--fg);
+}
+.btn:hover { border-color: var(--muted); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.primary:hover { filter: brightness(1.06); }
+.btn[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
+.btn small { font-family: var(--font-mono); font-size: .7rem; opacity: .8; }
+
+/* ---------- Sections ---------- */
+section.block .wrap { padding-block: 56px; }
+.section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 26px; }
+.section-head h2 { font-family: var(--font-display); font-weight: 400; font-size: clamp(1.6rem, 4vw, 2.2rem); margin: 0; letter-spacing: .01em; }
+.section-head p { margin: 0; color: var(--muted); max-width: 52ch; }
+.divider { border: 0; border-top: 1px solid var(--line); margin: 0; }
+
+/* ---------- Games ---------- */
+.games { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+@media (max-width: 820px) { .games { grid-template-columns: minmax(0, 1fr); } }
+.game {
+  display: grid; grid-template-rows: auto 1fr;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  overflow: hidden; min-width: 0;
+}
+.cover { position: relative; aspect-ratio: 16 / 9; max-width: 100%; overflow: hidden; border-bottom: 1px solid var(--line); }
+.cover svg { display: block; width: 100%; height: 100%; }
+.cover .note {
+  position: absolute; left: 12px; bottom: 12px;
+  font-family: var(--font-mono); font-size: .72rem; letter-spacing: .04em;
+  background: rgba(5, 8, 16, .72); color: #e8ecf6; padding: 5px 9px; border-radius: 6px;
+}
+.game-body { display: grid; align-content: start; gap: 14px; padding: 20px 22px 22px; min-width: 0; }
+.game-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.game h3 { font-family: var(--font-display); font-weight: 400; font-size: 1.4rem; margin: 0; letter-spacing: .01em; }
+.pill {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-family: var(--font-mono); font-size: .72rem; letter-spacing: .04em; text-transform: uppercase;
+  padding: 4px 10px; border-radius: 999px; border: 1px solid currentColor;
+}
+.pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.pill.released { color: var(--ok); }
+.pill.review { color: var(--accent-text); }
+.pill.dev { color: var(--warn); }
+.pill.studio { color: var(--muted); }
+.meta { font-family: var(--font-mono); font-size: .78rem; color: var(--muted); margin: 0; }
+.game p.desc { margin: 0; }
+.points { margin: 0; padding-left: 1.1em; display: grid; gap: 6px; color: var(--fg); }
+.points li::marker { color: var(--accent-text); }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { font-family: var(--font-mono); font-size: .72rem; padding: 3px 8px; border-radius: 6px; background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); }
+.links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+.links .btn { padding: 8px 14px; font-size: .88rem; }
+
+/* ---------- Featured game (ScoreTime) ---------- */
+.featured {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 0;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  overflow: hidden; margin-bottom: 22px;
+}
+.featured .game-body { padding: 26px; gap: 16px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 40px; align-items: start; }
+.featured .game-body > .featured-head, .featured .game-body > .meta { grid-column: 1 / -1; }
+.featured .game-body > .desc { grid-column: 1; }
+.featured .game-body > .points { grid-column: 2; grid-row: 3 / span 3; }
+.featured .game-body > .tags, .featured .game-body > .links { grid-column: 1; }
+@media (max-width: 820px) {
+  .featured .game-body { grid-template-columns: minmax(0, 1fr); }
+  .featured .game-body > * { grid-column: 1 !important; grid-row: auto !important; }
+}
+.featured-head { display: flex; align-items: center; gap: 14px; }
+.app-icon { width: 64px; height: 64px; border-radius: 15px; flex: none; box-shadow: 0 0 0 1px var(--line); }
+.featured h3 { font-size: 1.8rem; }
+.shots {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 190px)); gap: 18px;
+  justify-content: center; padding: 28px 22px 22px; order: -1;
+  border-bottom: 1px solid var(--line);
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(242,184,5,.18), transparent 60%),
+    linear-gradient(180deg, #1a2550, #0d1430);
+}
+.shot { margin: 0; display: grid; gap: 6px; }
+.shot img {
+  width: 100%; height: auto; max-width: 100%; aspect-ratio: 9 / 16; object-fit: cover;
+  border-radius: 12px; border: 3px solid #05070d; box-shadow: 0 10px 24px rgba(0,0,0,.35);
+  display: block; background: #0a0e1a;
+}
+.shot figcaption { font-family: var(--font-mono); font-size: .68rem; color: #c9d1e8; text-align: center; letter-spacing: .03em; }
+@media (max-width: 620px) {
+  .shots { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 42%; overflow-x: auto; scroll-snap-type: x mandatory; padding: 18px 16px; }
+  .shot { scroll-snap-align: start; }
+}
+
+/* ---------- Experience ---------- */
+.timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.timeline li { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 20px; padding: 20px 0; border-top: 1px solid var(--line); }
+.timeline li:last-child { border-bottom: 1px solid var(--line); }
+.when { font-family: var(--font-mono); font-size: .82rem; color: var(--muted); font-variant-numeric: tabular-nums; padding-top: 3px; }
+.what h3 { margin: 0 0 2px; font-size: 1.08rem; font-weight: 700; }
+.what .org { color: var(--accent-text); font-weight: 500; }
+.what p { margin: 6px 0 0; color: var(--muted); max-width: 65ch; }
+@media (max-width: 560px) { .timeline li { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
+
+/* ---------- About / Skills ---------- */
+.about { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 40px; }
+@media (max-width: 820px) { .about { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
+.about p { margin: 0 0 14px; max-width: 62ch; }
+.about-intro { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; }
+.portrait { width: 88px; height: 88px; border-radius: 50%; object-fit: cover; flex: none; border: 3px solid var(--accent); }
+.about-intro strong { display: block; font-size: 1.1rem; }
+.about-intro span { color: var(--muted); font-size: .92rem; }
+.skills { display: grid; gap: 16px; }
+.skill-group h3 { margin: 0 0 8px; font-family: var(--font-mono); font-size: .76rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+
+/* ---------- Contact ---------- */
+.contact {
+  display: grid; gap: 20px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 28px;
+}
+.contact h2 { font-family: var(--font-display); font-weight: 400; font-size: clamp(1.5rem, 4vw, 2rem); margin: 0; }
+.contact p { margin: 0; color: var(--muted); max-width: 60ch; }
+.email-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.email {
+  font-family: var(--font-mono); font-size: 1rem; padding: 10px 14px; border-radius: 10px;
+  background: var(--surface-2); border: 1px solid var(--line); user-select: all; overflow-wrap: anywhere;
+}
+.copy-status { font-family: var(--font-mono); font-size: .78rem; color: var(--ok); min-height: 1em; }
+
+footer .wrap { padding-block: 28px 40px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; color: var(--muted); font-size: .85rem; }
+</style>
+</head>
+<body>
+
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top">EMRE<span>.</span>TOMBA</a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#games">Games</a>
+      <a href="#experience">Experience</a>
+      <a href="#about" class="hide-sm">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div class="eyebrow">Unity game developer · Istanbul</div>
+      <h1>I build games that <span class="amber">feel good</span> in your hands.</h1>
+      <p class="lede">I'm <strong>Emre Tomba</strong>, a Software Engineering graduate who designs and codes mobile games in <strong>Unity and C#</strong>: responsive controls, custom HLSL shaders, and the systems that keep a game smooth on every phone.</p>
+
+      <div class="timebar-block" aria-label="Availability">
+        <div class="timebar-meta"><span>Status</span><b>Open to Unity / C# roles</b></div>
+        <div class="timebar" role="presentation"><div class="fill"></div></div>
+        <div class="timebar-meta"><span>Istanbul · hybrid or on-site</span><span>Remote worldwide</span></div>
+      </div>
+
+      <div class="cta-row">
+        <a class="btn primary" href="#games">See my games</a>
+        <a class="btn" href="https://emretomba.itch.io" target="_blank" rel="noopener">itch.io</a>
+        <a class="btn" href="https://github.com/emretomba" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn" href="https://www.linkedin.com/in/emre-tomba-452b78230" target="_blank" rel="noopener">LinkedIn</a>
+        <a class="btn" href="assets/Emre_Tomba_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <section class="block" id="games">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Games</h2>
+        <p>A mobile game in store review, an online multiplayer game, a jam release, a studio project and a team game in Unreal.</p>
+      </div>
+
+      <!-- ScoreTime (featured) -->
+      <article class="featured">
+        <div class="game-body">
+          <div class="featured-head">
+            <img class="app-icon" src="assets/scoretime-icon.webp" alt="ScoreTime app icon" width="64" height="64">
+            <div class="game-title" style="flex:1">
+              <h3>ScoreTime</h3>
+              <span class="pill review">Store review</span>
+            </div>
+          </div>
+          <p class="meta">Mobile arcade football · Android, iOS · Solo design &amp; development · Published by Tester Games</p>
+          <p class="desc">Swipe to shoot at a moving goal before the clock runs out. Every goal buys time, builds a combo and raises the difficulty, while the stadium switches between grass, street and an alien neon arena.</p>
+          <ul class="points">
+            <li>Swipe shooting tuned to feel the same on any screen, with curve shots from real Magnus-effect spin</li>
+            <li>Three custom HLSL shaders, including the time bar and a goal net that ripples from where the ball hits</li>
+            <li>Data-driven stadium themes with crowds that cheer and groan, pooled audio, hit-stop and camera shake</li>
+            <li>Online leaderboard with friends on Unity Gaming Services</li>
+          </ul>
+          <div class="tags"><span class="tag">Unity 6</span><span class="tag">C#</span><span class="tag">URP</span><span class="tag">HLSL</span><span class="tag">Unity Gaming Services</span></div>
+          <div class="links">
+            <span class="btn" aria-disabled="true">Google Play <small>soon</small></span>
+            <span class="btn" aria-disabled="true">App Store <small>soon</small></span>
+            <a class="btn" href="https://github.com/emretomba/scoretime-showcase" target="_blank" rel="noopener">Code on GitHub</a>
+          </div>
+        </div>
+        <div class="shots">
+          <figure class="shot"><img src="assets/scoretime-menu.webp" alt="ScoreTime main menu" loading="lazy" width="540" height="960"><figcaption>Menu</figcaption></figure>
+          <figure class="shot"><img src="assets/scoretime-stadium.webp" alt="Grass stadium, crowd cheering after a goal" loading="lazy" width="540" height="960"><figcaption>Stadium</figcaption></figure>
+          <figure class="shot"><img src="assets/scoretime-neon.webp" alt="Alien neon arena with a flaming ball and x5 combo" loading="lazy" width="540" height="960"><figcaption>x5 combo</figcaption></figure>
+          <figure class="shot"><img src="assets/scoretime-street.webp" alt="Street pitch, crowd groaning after a miss" loading="lazy" width="540" height="960"><figcaption>Miss</figcaption></figure>
+        </div>
+      </article>
+
+      <div class="games">
+
+        <!-- Draft XI -->
+        <article class="game">
+          <div class="cover" aria-hidden="true">
+            <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice">
+              <rect width="320" height="180" fill="#132042"/>
+              <rect x="20" y="14" width="280" height="152" rx="6" fill="none" stroke="#3a4f86" stroke-width="2"/>
+              <line x1="160" y1="14" x2="160" y2="166" stroke="#3a4f86" stroke-width="2"/>
+              <circle cx="160" cy="90" r="22" fill="none" stroke="#3a4f86" stroke-width="2"/>
+              <rect x="20" y="56" width="34" height="68" fill="none" stroke="#3a4f86" stroke-width="2"/>
+              <rect x="266" y="56" width="34" height="68" fill="none" stroke="#3a4f86" stroke-width="2"/>
+              <!-- left XI 4-3-3 -->
+              <g fill="#f2b805"><circle cx="34" cy="90" r="6"/><circle cx="66" cy="40" r="6"/><circle cx="62" cy="74" r="6"/><circle cx="62" cy="106" r="6"/><circle cx="66" cy="140" r="6"/><circle cx="98" cy="56" r="6"/><circle cx="94" cy="90" r="6"/><circle cx="98" cy="124" r="6"/><circle cx="132" cy="46" r="6"/><circle cx="138" cy="90" r="6"/><circle cx="132" cy="134" r="6"/></g>
+              <!-- right XI drafting: 7 picked, 4 empty slots -->
+              <g fill="#e9eef9"><circle cx="286" cy="90" r="6"/><circle cx="254" cy="40" r="6"/><circle cx="258" cy="74" r="6"/><circle cx="258" cy="106" r="6"/><circle cx="254" cy="140" r="6"/><circle cx="222" cy="56" r="6"/><circle cx="226" cy="90" r="6"/></g>
+              <g fill="none" stroke="#e9eef9" stroke-width="1.6" stroke-dasharray="3 3"><circle cx="222" cy="124" r="6"/><circle cx="188" cy="46" r="6"/><circle cx="182" cy="90" r="6"/><circle cx="188" cy="134" r="6"/></g>
+            </svg>
+            <span class="note">Playable web build coming soon</span>
+          </div>
+          <div class="game-body">
+            <div class="game-title">
+              <h3>Draft XI</h3>
+              <span class="pill dev">In development</span>
+            </div>
+            <p class="meta">Online 2-player football draft · Web, Android, iOS · Solo project</p>
+            <p class="desc">Two players take turns drafting a starting XI from the same pool, then their teams face off in a match.</p>
+            <ul class="points">
+              <li>Real-time turn sync between two players over Firebase</li>
+              <li>Google sign-in with nicknames</li>
+              <li>One codebase shipped to the browser and to phones with Capacitor</li>
+            </ul>
+            <div class="tags"><span class="tag">Firebase</span><span class="tag">Capacitor</span><span class="tag">Real-time multiplayer</span><span class="tag">Web</span></div>
+            <div class="links">
+              <span class="btn" aria-disabled="true">Play in browser <small>soon</small></span>
+              <span class="btn" aria-disabled="true">Code <small>soon</small></span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Curse-Catcher Pixie -->
+        <article class="game">
+          <div class="cover" aria-hidden="true">
+            <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges">
+              <rect width="320" height="180" fill="#07091a"/>
+              <g fill="#cfe3ff"><rect x="22" y="18" width="2" height="2"/><rect x="70" y="44" width="2" height="2"/><rect x="118" y="14" width="2" height="2"/><rect x="190" y="30" width="2" height="2"/><rect x="250" y="16" width="2" height="2"/><rect x="292" y="52" width="2" height="2"/><rect x="40" y="120" width="2" height="2"/><rect x="276" y="132" width="2" height="2"/><rect x="214" y="150" width="2" height="2"/><rect x="96" y="160" width="2" height="2"/></g>
+              <!-- pixie -->
+              <g transform="translate(150 96)">
+                <rect x="-14" y="-12" width="8" height="8" fill="#9ff0ff" opacity=".8"/><rect x="6" y="-12" width="8" height="8" fill="#9ff0ff" opacity=".8"/>
+                <rect x="-6" y="-16" width="12" height="10" fill="#ffe36e"/><rect x="-6" y="-6" width="12" height="14" fill="#5fe06a"/>
+                <rect x="-3" y="-13" width="2" height="2" fill="#07091a"/><rect x="2" y="-13" width="2" height="2" fill="#07091a"/>
+              </g>
+              <!-- curse spirits -->
+              <g fill="#7ad8ff"><rect x="70" y="80" width="14" height="12"/><rect x="72" y="92" width="4" height="4"/><rect x="80" y="92" width="4" height="4"/></g>
+              <g fill="#ff5a4e"><rect x="236" y="66" width="12" height="18"/><rect x="232" y="70" width="4" height="6"/></g>
+              <!-- curse meter -->
+              <rect x="20" y="152" width="120" height="10" fill="#1a1f3a"/><rect x="20" y="152" width="92" height="10" fill="#c23cff"/>
+            </svg>
+            <span class="note">NES Jam 2026</span>
+          </div>
+          <div class="game-body">
+            <div class="game-title">
+              <h3>Curse-Catcher Pixie</h3>
+              <span class="pill released">Released</span>
+            </div>
+            <p class="meta">Retro arcade · WebGL · Built in 2 weeks for NES Jam 2026 (130 entries)</p>
+            <p class="desc">Catch curses before they swarm you. Catching fills your curse meter; when it's full, walking locks and you can only dash until it drains.</p>
+            <ul class="points">
+              <li>Scoped, built and released inside the two-week jam window</li>
+              <li>Designed around the real NES pad: D-pad plus A and B</li>
+            </ul>
+            <div class="tags"><span class="tag">Unity</span><span class="tag">C#</span><span class="tag">WebGL</span><span class="tag">Game jam</span></div>
+            <div class="links">
+              <a class="btn primary" href="https://emretomba.itch.io/curse-catcher-pixie" target="_blank" rel="noopener">Play on itch.io</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Wall Jumper Cube -->
+        <article class="game">
+          <div class="cover" aria-hidden="true">
+            <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice">
+              <rect width="320" height="180" fill="#20163f"/>
+              <rect x="0" y="0" width="70" height="180" fill="#3b2c74"/><rect x="250" y="0" width="70" height="180" fill="#3b2c74"/>
+              <g fill="#5a46a8"><rect x="58" y="24" width="12" height="26"/><rect x="250" y="70" width="12" height="30"/><rect x="58" y="122" width="12" height="22"/></g>
+              <path d="M84 160 L 236 112 L 84 64 L 236 18" fill="none" stroke="#f2b805" stroke-width="2" stroke-dasharray="4 6" opacity=".9"/>
+              <rect x="220" y="96" width="20" height="20" rx="3" fill="#ff7ab6" transform="rotate(14 230 106)"/>
+              <rect x="268" y="10" width="40" height="18" rx="4" fill="#0f0a24"/><rect x="272" y="14" width="22" height="10" rx="2" fill="#f2b805"/>
+            </svg>
+            <span class="note">Gamer Arena · 2025</span>
+          </div>
+          <div class="game-body">
+            <div class="game-title">
+              <h3>Wall Jumper Cube</h3>
+              <span class="pill studio">Studio project</span>
+            </div>
+            <p class="meta">Hyper-casual mobile · Built during my internship at Gamer Arena</p>
+            <p class="desc">Bounce a cube between two walls, dodge obstacles and climb for a high score in short, tournament-style sessions.</p>
+            <ul class="points">
+              <li>Gameplay, scoring and obstacle systems built to hyper-casual constraints</li>
+              <li>Approved by the company for release on its tournament platform</li>
+            </ul>
+            <div class="tags"><span class="tag">Unity</span><span class="tag">C#</span><span class="tag">Mobile</span><span class="tag">Hyper-casual</span></div>
+            <div class="links">
+              <span class="btn" aria-disabled="true">Code <small>soon</small></span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Unreal team game -->
+        <article class="game">
+          <div class="cover" aria-hidden="true">
+            <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice">
+              <defs><linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2a22"/><stop offset=".6" stop-color="#a5633a"/><stop offset="1" stop-color="#e3a660"/></linearGradient></defs>
+              <rect width="320" height="180" fill="url(#dusk)"/>
+              <circle cx="246" cy="98" r="22" fill="#f6d28c" opacity=".85"/>
+              <!-- skyline: mosque domes and minarets left, Galata tower right -->
+              <g fill="#1f1611">
+                <rect x="0" y="128" width="320" height="52"/>
+                <path d="M24 128 v-18 a26 26 0 0 1 52 0 v18z"/><path d="M40 112 a10 10 0 0 1 20 0z" transform="translate(0 -20)"/>
+                <rect x="14" y="70" width="4" height="58"/><path d="M13 70 l3 -12 l3 12z"/>
+                <rect x="82" y="78" width="4" height="50"/><path d="M81 78 l3 -12 l3 12z"/>
+                <path d="M96 128 v-10 a16 16 0 0 1 32 0 v10z"/>
+                <rect x="140" y="112" width="34" height="16"/><rect x="178" y="106" width="22" height="22"/>
+                <rect x="206" y="72" width="16" height="56"/><path d="M203 72 l11 -22 l11 22z"/><rect x="204" y="82" width="20" height="4"/>
+                <rect x="230" y="116" width="40" height="12"/><rect x="276" y="108" width="30" height="20"/>
+              </g>
+              <!-- water -->
+              <g stroke="#e3a660" stroke-width="1.4" opacity=".55"><path d="M20 150h40M90 158h60M180 148h50M250 162h40M40 170h70"/></g>
+              <!-- film frame marks -->
+              <g fill="none" stroke="#f6e2bb" stroke-width="1.5" opacity=".5"><path d="M10 10h18M10 10v14M310 10h-18M310 10v14M10 170h18M10 170v-14M310 170h-18M310 170v-14"/></g>
+            </svg>
+            <span class="note">Unreal Engine · in pre-production</span>
+          </div>
+          <div class="game-body">
+            <div class="game-title">
+              <h3>1950s Istanbul</h3>
+              <span class="pill dev">Team project</span>
+            </div>
+            <p class="meta">Interactive story game for Steam · Unreal Engine · Working title</p>
+            <p class="desc">A narrative game set in 1950s Istanbul that our small team is building in Unreal Engine.</p>
+            <ul class="points">
+              <li>Test levels for interaction, animation, cutscenes and lighting</li>
+              <li>MetaHuman main characters with separate clothing; lighter baked models for street crowds</li>
+            </ul>
+            <div class="tags"><span class="tag">Unreal Engine</span><span class="tag">MetaHuman</span><span class="tag">Cinematics</span><span class="tag">Steam</span></div>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <section class="block" id="experience">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Experience</h2>
+      </div>
+      <ol class="timeline">
+        <li>
+          <div class="when">Jun – Aug 2025</div>
+          <div class="what">
+            <h3>Game Developer Intern · <span class="org">Gamer Arena</span></h3>
+            <p>Built Wall Jumper Cube, a hyper-casual Unity game for a score-based tournament format, and iterated on balance and features with the team.</p>
+          </div>
+        </li>
+        <li>
+          <div class="when">Aug – Sep 2024</div>
+          <div class="what">
+            <h3>Software Engineering Intern · <span class="org">IQmine</span></h3>
+            <p>Developed and validated embedded software in C and Python for automotive projects with German manufacturers.</p>
+          </div>
+        </li>
+        <li>
+          <div class="when">2021 – Feb 2026</div>
+          <div class="what">
+            <h3>BSc Software Engineering · <span class="org">Doğuş University</span></h3>
+            <p>Graduation project: TruthInfo, a TensorFlow model that detects deception from facial and vocal features.</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <section class="block" id="about">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>About</h2>
+      </div>
+      <div class="about">
+        <div>
+          <div class="about-intro">
+            <img class="portrait" src="assets/emre.webp" alt="Emre Tomba" width="88" height="88">
+            <div><strong>Emre Tomba</strong><span>Unity game developer · Istanbul</span></div>
+          </div>
+          <p>I care most about the part of a game you can't screenshot: how a swipe turns into a shot, how long the screen freezes on a goal, whether the frame rate holds on a cheap phone.</p>
+          <p>I take my games from the first prototype to the store myself, so I'm used to wearing every hat: gameplay, UI, shaders, audio, online services and build pipelines for Android, iOS and the web.</p>
+          <p>I'm looking for my first full-time role on a game team where I can ship features to real players and learn from people who have done it at scale.</p>
+        </div>
+        <div class="skills">
+          <div class="skill-group">
+            <h3>Engine &amp; languages</h3>
+            <div class="tags"><span class="tag">Unity 6</span><span class="tag">C# / .NET</span><span class="tag">HLSL</span><span class="tag">C</span><span class="tag">C++</span><span class="tag">Python</span><span class="tag">Unreal Engine</span></div>
+          </div>
+          <div class="skill-group">
+            <h3>Gameplay &amp; graphics</h3>
+            <div class="tags"><span class="tag">Game feel</span><span class="tag">Input &amp; physics</span><span class="tag">Custom shaders</span><span class="tag">SDF &amp; procedural FX</span><span class="tag">URP</span></div>
+          </div>
+          <div class="skill-group">
+            <h3>Architecture &amp; tools</h3>
+            <div class="tags"><span class="tag">ScriptableObjects</span><span class="tag">Object pooling</span><span class="tag">UI optimization</span><span class="tag">Unity Profiler</span><span class="tag">Git</span></div>
+          </div>
+          <div class="skill-group">
+            <h3>Services &amp; platforms</h3>
+            <div class="tags"><span class="tag">Unity Gaming Services</span><span class="tag">Firebase</span><span class="tag">Android</span><span class="tag">iOS</span><span class="tag">WebGL</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="contact">
+    <div class="wrap">
+      <div class="contact">
+        <h2>Let's talk</h2>
+        <p>Hiring for a Unity or gameplay role? Send me a message. I usually reply within a day.</p>
+        <div class="email-row">
+          <span class="email" id="email">ahmetemretomba@gmail.com</span>
+          <button class="btn" id="copy-email" type="button">Copy email</button>
+          <span class="copy-status" id="copy-status" aria-live="polite"></span>
+        </div>
+        <div class="cta-row">
+          <a class="btn" href="https://www.linkedin.com/in/emre-tomba-452b78230" target="_blank" rel="noopener">LinkedIn</a>
+          <a class="btn" href="https://emretomba.itch.io" target="_blank" rel="noopener">itch.io</a>
+          <a class="btn" href="https://github.com/emretomba" target="_blank" rel="noopener">GitHub</a>
+          <a class="btn" href="assets/Emre_Tomba_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Emre Tomba · Istanbul, Türkiye</span>
+    <span>Turkish (native) · English (upper intermediate)</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var btn = document.getElementById('copy-email');
+  var status = document.getElementById('copy-status');
+  var email = document.getElementById('email');
+  btn.addEventListener('click', function () {
+    var text = email.textContent.trim();
+    function selectFallback() {
+      var range = document.createRange();
+      range.selectNodeContents(email);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      status.textContent = 'Selected. Press Ctrl+C to copy.';
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        status.textContent = 'Copied';
+      }).catch(selectFallback);
+    } else {
+      selectFallback();
+    }
+  });
+})();
+</script>
+
+</body>
+</html>
