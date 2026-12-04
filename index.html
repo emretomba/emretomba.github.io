@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Emre Tomba</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Emre Tomba, Unity game developer in Istanbul. ScoreTime, Draft XI, Curse-Catcher Pixie, Wall Jumper Cube.">
+<meta name="description" content="Emre Tomba, Unity game developer in Istanbul. ScoreTime, Football Draft XI, Curse-Catcher Pixie, Wall Jumper Cube.">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <meta property="og:title" content="Emre Tomba, Unity game developer">
-<meta property="og:description" content="Mobile games in Unity and C#: ScoreTime, Draft XI, Curse-Catcher Pixie and more.">
+<meta property="og:description" content="Mobile games in Unity and C#: ScoreTime, Football Draft XI, Curse-Catcher Pixie and more.">
 <meta property="og:image" content="https://emretomba.github.io/assets/og.jpg">
 <meta property="og:url" content="https://emretomba.github.io/">
 <meta name="twitter:card" content="summary_large_image">
@@ -184,6 +184,15 @@ section.block > .wrap { padding-block: 56px; }
 @media (max-width: 760px) { .row { grid-template-columns: minmax(0, 1fr); gap: 18px; } }
 .thumb { border-radius: 10px; overflow: hidden; aspect-ratio: 16 / 9; max-width: 100%; }
 .thumb svg { display: block; width: 100%; height: 100%; }
+.dx-gal { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.dx-main { display: block; width: 100%; height: auto; aspect-ratio: 1360 / 860; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); background: #0d1430; }
+.dx-thumbs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.dx-thumbs button { all: unset; cursor: pointer; display: grid; gap: 3px; min-width: 0; }
+.dx-thumbs img { display: block; width: 100%; height: auto; aspect-ratio: 1360 / 860; object-fit: cover; border-radius: 6px; border: 2px solid transparent; opacity: .65; transition: opacity .15s, border-color .15s; }
+.dx-thumbs span { font-size: .72rem; color: var(--muted); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dx-thumbs button:hover img, .dx-thumbs button.on img { opacity: 1; }
+.dx-thumbs button.on img { border-color: var(--amber-ink); }
+.dx-thumbs button:focus-visible img { outline: 2px solid var(--amber-ink); outline-offset: 2px; }
 .row-body { display: grid; gap: 12px; align-content: start; min-width: 0; }
 .row-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .row-head h3 { font-family: var(--font-display); font-weight: 400; font-size: 1.35rem; margin: 0; line-height: 1.1; }
@@ -222,8 +231,6 @@ footer .wrap { padding-block: 26px 40px; display: flex; justify-content: space-b
 </style>
 </head>
 <body>
-
-
 <header class="top">
   <div class="wrap">
     <a class="brand" href="#top">Emre Tomba</a>
@@ -317,29 +324,25 @@ footer .wrap { padding-block: 26px 40px; display: flex; justify-content: space-b
       <ul class="rows">
         <!-- Draft XI -->
         <li class="row">
-          <div class="thumb" aria-hidden="true">
-            <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice">
-              <rect width="320" height="180" fill="#132042"/>
-              <rect x="20" y="14" width="280" height="152" rx="6" fill="none" stroke="#3a4f86" stroke-width="2"/>
-              <line x1="160" y1="14" x2="160" y2="166" stroke="#3a4f86" stroke-width="2"/>
-              <circle cx="160" cy="90" r="22" fill="none" stroke="#3a4f86" stroke-width="2"/>
-              <rect x="20" y="56" width="34" height="68" fill="none" stroke="#3a4f86" stroke-width="2"/>
-              <rect x="266" y="56" width="34" height="68" fill="none" stroke="#3a4f86" stroke-width="2"/>
-              <g fill="#f2b805"><circle cx="34" cy="90" r="6"/><circle cx="66" cy="40" r="6"/><circle cx="62" cy="74" r="6"/><circle cx="62" cy="106" r="6"/><circle cx="66" cy="140" r="6"/><circle cx="98" cy="56" r="6"/><circle cx="94" cy="90" r="6"/><circle cx="98" cy="124" r="6"/><circle cx="132" cy="46" r="6"/><circle cx="138" cy="90" r="6"/><circle cx="132" cy="134" r="6"/></g>
-              <g fill="#e9eef9"><circle cx="286" cy="90" r="6"/><circle cx="254" cy="40" r="6"/><circle cx="258" cy="74" r="6"/><circle cx="258" cy="106" r="6"/><circle cx="254" cy="140" r="6"/><circle cx="222" cy="56" r="6"/><circle cx="226" cy="90" r="6"/></g>
-              <g fill="none" stroke="#e9eef9" stroke-width="1.6" stroke-dasharray="3 3"><circle cx="222" cy="124" r="6"/><circle cx="188" cy="46" r="6"/><circle cx="182" cy="90" r="6"/><circle cx="188" cy="134" r="6"/></g>
-            </svg>
+          <div class="dx-gal">
+            <img class="dx-main" id="dxMain" src="assets/draftxi-draft.webp" alt="Football Draft XI draft screen: two teams picking from the same card table" width="1360" height="860" loading="lazy">
+            <div class="dx-thumbs">
+              <button type="button" class="on" data-src="assets/draftxi-draft.webp" data-alt="Football Draft XI draft screen: two teams picking from the same card table"><img src="assets/draftxi-draft.webp" alt="" loading="lazy" width="1360" height="860"><span data-i18n="dx.c1">Draft</span></button>
+              <button type="button" data-src="assets/draftxi-live.webp" data-alt="Live match with score, timeline and win probability"><img src="assets/draftxi-live.webp" alt="" loading="lazy" width="1360" height="860"><span data-i18n="dx.c2">Live match</span></button>
+              <button type="button" data-src="assets/draftxi-result.webp" data-alt="Result screen with match report and score breakdown"><img src="assets/draftxi-result.webp" alt="" loading="lazy" width="1360" height="860"><span data-i18n="dx.c3">Result</span></button>
+              <button type="button" data-src="assets/draftxi-menu.webp" data-alt="Football Draft XI main menu"><img src="assets/draftxi-menu.webp" alt="" loading="lazy" width="1360" height="860"><span data-i18n="dx.c4">Menu</span></button>
+            </div>
           </div>
           <div class="row-body">
-            <div class="row-head"><h3>Draft XI</h3><span class="status-tag wip" data-i18n="dx.status">In development</span></div>
-            <p data-i18n="dx.desc">An online football draft for two players. You take turns picking a starting XI from the same pool, then your teams play each other.</p>
+            <div class="row-head"><h3>Football Draft XI</h3><span class="status-tag live" data-i18n="dx.status">Playable demo</span></div>
+            <p data-i18n="dx.desc">An online football draft for two players. You take turns picking a starting XI from the same table of 297 cards, then your teams play a live match. Play online, against bots or on one screen.</p>
             <ul class="points">
-              <li data-i18n="dx.p1">Real-time turn sync between two players over Firebase</li>
-              <li data-i18n="dx.p2">Google sign-in with nicknames</li>
-              <li data-i18n="dx.p3">One codebase for the browser and for phones, built with Capacitor</li>
+              <li data-i18n="dx.p1">Deterministic lockstep multiplayer on Firebase with no game server: both screens play the identical match from a shared seed</li>
+              <li data-i18n="dx.p2">End-to-end tests that play two browsers against each other, run by GitHub Actions on every push</li>
+              <li data-i18n="dx.p3">Framework-free JavaScript shipped as a web app, an installable PWA and an Android app</li>
             </ul>
-            <ul class="tech"><li>Firebase</li><li>Capacitor</li><li>Real-time multiplayer</li><li>Web</li></ul>
-            <div class="actions"><span class="btn off"><span data-i18n="play.browser">Play in browser</span> <span class="soon" data-i18n="soon">soon</span></span></div>
+            <ul class="tech"><li>JavaScript</li><li>Firebase</li><li>Playwright</li><li>GitHub Actions</li><li>Capacitor</li></ul>
+            <div class="actions"><a class="btn primary" href="https://emretomba.github.io/football-draft-xi/" target="_blank" rel="noopener" data-i18n="play.browser">Play in browser</a><a class="btn" href="https://github.com/emretomba/football-draft-xi" target="_blank" rel="noopener" data-i18n="code">Code on GitHub</a></div>
           </div>
         </li>
 
@@ -410,8 +413,8 @@ footer .wrap { padding-block: 26px 40px; display: flex; justify-content: space-b
             </svg>
           </div>
           <div class="row-body">
-            <div class="row-head"><h3 data-i18n="ur.title">1950s Istanbul</h3><span class="status-tag wip" data-i18n="ur.status">Team project, in pre-production</span></div>
-            <p data-i18n="ur.desc">A narrative game for Steam set in 1950s Istanbul, built in Unreal Engine by a small team I am part of. The title is a working name.</p>
+            <div class="row-head"><h3 data-i18n="ur.title">Interactive Istanbul Game Set in the 1950s</h3><span class="status-tag wip" data-i18n="ur.status">Team project, in pre-production</span></div>
+            <p data-i18n="ur.desc">An interactive game for Steam set in 1950s Istanbul, built in Unreal Engine by a small team I am part of. The title is not announced yet.</p>
             <ul class="points">
               <li data-i18n="ur.p1">Test levels for interaction, animation, cutscenes and lighting</li>
               <li data-i18n="ur.p2">MetaHuman main characters with separate clothing, lighter baked models for street crowds</li>
@@ -540,11 +543,12 @@ footer .wrap { padding-block: 26px 40px; display: flex; justify-content: space-b
     'st.p2': "Üç özel HLSL shader; bu sayfanın en üstündeki süre çubuğu ve topun çarptığı noktadan dalgalanan kale filesi de bunlardan",
     'st.p3': 'Sevinen ve hayıflanan taraftarlarla veri odaklı stadyum temaları, ses havuzu, hit-stop ve kamera sarsıntısı',
     'st.p4': 'Unity Gaming Services üzerinde arkadaş listeli online skor tablosu',
-    'dx.status': 'Geliştiriliyor',
-    'dx.desc': "İki kişilik online futbol draftı. Aynı oyuncu havuzundan sırayla ilk 11'inizi seçiyorsunuz, sonra takımlarınız karşılaşıyor.",
-    'dx.p1': 'Firebase üzerinden iki oyuncu arasında gerçek zamanlı sıra senkronizasyonu',
-    'dx.p2': 'Takma adla Google girişi',
-    'dx.p3': 'Capacitor ile tarayıcı ve telefon için tek kod tabanı',
+    'dx.status': 'Oynanabilir demo',
+    'dx.c1': 'Draft', 'dx.c2': 'Canlı maç', 'dx.c3': 'Sonuç', 'dx.c4': 'Menü',
+    'dx.desc': "İki kişilik online futbol draftı. 297 kartlık aynı masadan sırayla ilk 11'inizi seçiyorsunuz, sonra takımlarınız canlı bir maça çıkıyor. Online, bota karşı ya da aynı ekranda oynanıyor.",
+    'dx.p1': 'Firebase üzerinde sunucusuz, deterministik lockstep çok oyunculu yapı: iki ekran ortak tohumdan birebir aynı maçı oynuyor',
+    'dx.p2': 'İki tarayıcıyı birbirine karşı oynatan uçtan uca testler, her push’ta GitHub Actions ile çalışıyor',
+    'dx.p3': 'Framework kullanmadan JavaScript; web uygulaması, kurulabilir PWA ve Android uygulaması olarak yayında',
     'play.browser': 'Tarayıcıda oyna',
     'px.status': 'Yayında',
     'px.desc': 'NES Jam 2026 için iki haftada yaptığım retro arcade oyunu; 130 oyundan biri. Lanet yakaladıkça sayacın dolar; dolunca yürüyüş kilitlenir ve sayaç boşalana kadar sadece atılabilirsin.',
@@ -555,9 +559,9 @@ footer .wrap { padding-block: 26px 40px; display: flex; justify-content: space-b
     'wj.desc': 'Gamer Arena stajımda geliştirdiğim hyper-casual oyun. Küpü iki duvar arasında zıplat, engellerden kaç ve kısa turnuva oturumlarında yüksek skor için tırman.',
     'wj.p1': 'Kısa ve anında anlaşılan oturumlar için oynanış, skor ve engel sistemleri',
     'wj.p2': 'Şirket tarafından turnuva platformunda yayınlanmak üzere onaylandı',
-    'ur.title': "1950'ler İstanbul",
+    'ur.title': "1950'lerde geçen interaktif İstanbul oyunu",
     'ur.status': 'Takım projesi, ön prodüksiyonda',
-    'ur.desc': "1950'ler İstanbul'unda geçen, Steam için hikâye odaklı bir oyun. Unreal Engine'de, içinde yer aldığım küçük bir ekip geliştiriyor. İsim geçici.",
+    'ur.desc': "1950'lerin İstanbul'unda geçen, Steam için interaktif bir oyun. Unreal Engine'de, içinde yer aldığım küçük bir ekip geliştiriyor. Adı henüz açıklanmadı.",
     'ur.p1': 'Etkileşim, animasyon, ara sahne ve ışık için test seviyeleri',
     'ur.p2': 'Ayrı kıyafetli MetaHuman ana karakterler, sokak kalabalığı için daha hafif modeller',
     'exp.title': 'Deneyim',
@@ -617,6 +621,17 @@ footer .wrap { padding-block: 26px 40px; display: flex; justify-content: space-b
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(function () { status.textContent = MSG[lang].copied; }).catch(selectFallback);
     } else { selectFallback(); }
+  });
+})();
+
+// Draft XI gallery
+(function () {
+  var main = document.getElementById('dxMain'); if (!main) return;
+  document.querySelectorAll('.dx-thumbs button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      main.src = b.dataset.src; main.alt = b.dataset.alt;
+      document.querySelectorAll('.dx-thumbs button').forEach(function (x) { x.classList.toggle('on', x === b); });
+    });
   });
 })();
 </script>
